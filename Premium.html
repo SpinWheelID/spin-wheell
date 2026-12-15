@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucky Spin Premium</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ background:radial-gradient(circle at top,#49306d,#130d20 65%);
+ color:white;font-family:Arial,sans-serif;
+ text-align:center;padding:25px 15px;
+}
+header{margin:10px 0 25px}
+h1{color:#ffd875;font-size:30px;letter-spacing:3px;margin:8px}
+.sub{color:#c8b6dc;font-size:13px}
+.panel{
+ max-width:420px;margin:auto;padding:22px 16px;
+ background:linear-gradient(145deg,#332044,#1b1328);
+ border:1px solid #94713c;border-radius:25px;
+ box-shadow:0 12px 40px #0008;
+}
+.balance{
+ background:#130d20;border:1px solid #b58b43;
+ border-radius:15px;padding:15px;margin-bottom:25px;
+}
+.balance small{color:#d8c39b;letter-spacing:2px}
+#coins{font-size:29px;color:#ffd875;font-weight:bold;margin-top:7px}
+.wheelbox{
+ width:min(310px,85vw);aspect-ratio:1;
+ margin:15px auto 25px;position:relative;
+ border-radius:50%;padding:9px;
+ background:linear-gradient(135deg,#fff0a9,#a66c1b,#ffe7a0,#8b5719);
+ box-shadow:0 0 15px #ffd875,0 0 40px #d49a3e55;
+}
+#wheel{width:100%;height:100%;border-radius:50%}
+.pointer{
+ position:absolute;top:-5px;left:50%;
+ transform:translateX(-50%);
+ z-index:3;width:0;height:0;
+ border-left:17px solid transparent;
+ border-right:17px solid transparent;
+ border-top:35px solid #fff1a6;
+ filter:drop-shadow(0 3px 3px #000);
+}
+button{
+ width:85%;padding:16px;margin:5px;
+ border:1px solid #fff0a6;border-radius:30px;
+ background:linear-gradient(135deg,#fff0a6,#d99a35,#ffe6a0);
+ color:#39200b;font-size:17px;font-weight:900;
+ letter-spacing:2px;box-shadow:0 5px 20px #d99a3566;
+}
+button:disabled{opacity:.5}
+#result{color:#ffe29a;font-weight:bold;min-height:25px;margin-top:17px}
+.footer{font-size:11px;color:#9d8aaa;margin-top:22px}
+</style>
+</head>
+<body>
+<header>
+ <div style="font-size:35px">👑</div>
+ <h1>LUCKY SPIN</h1>
+ <div class="sub">PREMIUM REWARD EXPERIENCE</div>
+</header>
+
+<div class="panel">
+ <div class="balance">
+  <small>YOUR COIN BALANCE</small>
+  <div id="coins">100 🪙</div>
+ </div>
+
+ <div class="wheelbox">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="600" height="600"></canvas>
+ </div>
+
+ <button id="spin">✦ SPIN NOW ✦</button>
+ <div id="result">Semoga keberuntungan menyertaimu!</div>
+ <div class="footer">LUCKY SPIN PREMIUM • VIRTUAL COINS</div>
+</div>
+
+<script>
+const prizes=[10,20,30,50,100,5,15,0];
+const colors=["#75451f","#d6a64e","#492b68","#c58c35",
+"#75451f","#d6a64e","#492b68","#c58c35"];
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+const center=300;
+const arc=Math.PI*2/8;
+let coins=Number(localStorage.getItem("luckyCoins")||100);
+let spinning=false;
+let rotation=0;
+
+function draw(){
+ ctx.clearRect(0,0,600,600);
+ prizes.forEach((p,i)=>{
+  let start=i*arc-Math.PI/2;
+  let gradient=ctx.createLinearGradient(100,100,500,500);
+  gradient.addColorStop(0,colors[i]);
+  gradient.addColorStop(1,"#24152e");
+  ctx.beginPath();
+  ctx.moveTo(center,center);
+  ctx.arc(center,center,285,start,start+arc);
+  ctx.closePath();
+  ctx.fillStyle=gradient;
+  ctx.fill();
+  ctx.strokeStyle="#f8d88d";
+  ctx.lineWidth=5;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.translate(center,center);
+  ctx.rotate(start+arc/2);
+  ctx.fillStyle="#fff0c5";
+  ctx.font="bold 35px Arial";
+  ctx.textAlign="right";
+  ctx.fillText(p+" 🪙",250,12);
+  ctx.restore();
+ });
+ ctx.beginPath();
+ ctx.arc(center,center,48,0,Math.PI*2);
+ ctx.fillStyle="#f5d17d";
+ ctx.fill();
+ ctx.strokeStyle="#fff4c5";
+ ctx.lineWidth=7;
+ ctx.stroke();
+ ctx.fillStyle="#38200c";
+ ctx.font="bold 23px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("SPIN",center,308);
+}
+function update(){
+ document.getElementById("coins").textContent=coins+" 🪙";
+ localStorage.setItem("luckyCoins",coins);
+}
+draw();
+update();
+
+document.getElementById("spin").onclick=()=>{
+ if(spinning)return;
+ if(coins<10){
+  document.getElementById("result").textContent="Koin tidak cukup!";
+  return;
+ }
+ spinning=true;
+ coins-=10;
+ update();
+ document.getElementById("spin").disabled=true;
+ document.getElementById("result").textContent="Roda sedang berputar...";
+
+ const index=Math.floor(Math.random()*8);
+ const target=(360-index*45-22.5+360*6);
+ rotation+=target;
+ canvas.style.transition="transform 5s cubic-bezier(.12,.8,.15,1)";
+ canvas.style.transform="rotate("+rotation+"deg)";
+
+ setTimeout(()=>{
+  const prize=prizes[index];
+  coins+=prize;
+  update();
+  document.getElementById("result").textContent=
+   prize>0?"👑 SELAMAT! +"+prize+" KOIN":"Belum beruntung. Coba lagi!";
+  spinning=false;
+  document.getElementById("spin").disabled=false;
+ },5100);
+};
+</script>
+</body>
+</html>
